@@ -4,23 +4,79 @@
 
 <!-- アカウント ID・メールアドレス・トークン・パスワード・画面の URL は書かないでください。`aws sts get-caller-identity` の `Arn` にはメールアドレスが含まれるので貼りません。plan は、problem.md の STEP 3 の手順 5 のコマンド（`terraform show -no-color day7.tfplan | sed ...`）の結果から貼ります。終わらなかった STEP は、空欄のままでかまいません。 -->
 
-- STEP 3 の plan の最後の行：
+- STEP 3 の plan の最後の行：36 to add, 0 to change, 0 to destroy.
 - STEP 3 の plan のうち、`aws_lambda_function.chat` のブロック（`# aws_lambda_function.chat will be created` の行から、対応する `}` まで）：
 
 ```text
+# aws_lambda_function.chat will be created
+  + resource "aws_lambda_function" "chat" {
+      + architectures                  = (known after apply)
+      + arn                            = (known after apply)
+      + code_sha256                    = (known after apply)
+      + filename                       = "./.build/chat_lambda.zip"
+      + function_name                  = "simplechat-chat"
+      + handler                        = "index.lambda_handler"
+      + id                             = (known after apply)
+      + invoke_arn                     = (known after apply)
+      + last_modified                  = (known after apply)
+      + memory_size                    = 128
+      + package_type                   = "Zip"
+      + publish                        = false
+      + qualified_arn                  = (known after apply)
+      + qualified_invoke_arn           = (known after apply)
+      + region                         = "us-east-1"
+      + reserved_concurrent_executions = -1
+      + response_streaming_invoke_arn  = (known after apply)
+      + role                           = (known after apply)
+      + runtime                        = "python3.14"
+      + signing_job_arn                = (known after apply)
+      + signing_profile_version_arn    = (known after apply)
+      + skip_destroy                   = false
+      + source_code_hash               = "97za2F2JQ5p2DkQFhVZZKgsRebHPG5rElraaqnXIPoM="
+      + source_code_size               = (known after apply)
+      + tags_all                       = {
+          + "Environment" = "Dev"
+          + "ManagedBy"   = "Terraform"
+          + "Project"     = "simplechat"
+        }
+      + timeout                        = 30
+      + version                        = (known after apply)
 
+      + environment {
+          + variables = {
+              + "MODEL_ID"                = "us.amazon.nova-lite-v1:0"
+              + "SHARED_BEDROCK_ROLE_ARN" = "arn:aws:iam::<ACCOUNT_ID>:role/simplechat-shared-bedrock"
+            }
+        }
+
+      + ephemeral_storage (known after apply)
+
+      + logging_config (known after apply)
+
+      + tracing_config (known after apply)
+    }
 ```
 
-- STEP 4 の apply の最後の行：
-- STEP 4 の `cloudfront_distribution_id`：
-- STEP 5 のログイン前の API の結果（`curl` の 1 行目）：
+- STEP 4 の apply の最後の行：Apply complete! Resources: 36 added, 0 changed, 0 destroyed.
+- STEP 4 の `cloudfront_distribution_id`："E358Y8UV8N3CEQ"
+- STEP 5 のログイン前の API の結果（`curl` の 1 行目）：HTTP/2 401 
 - STEP 5 の Lambda のログ（STEP 5 の手順 7 のコマンドで表示された行）：
 
 ```text
-
+2026-12-04T09:16:21.731000+00:00 2026/12/04/[$LATEST]ffcb7d436f8d44caa64d9551096a9899 Using model: us.amazon.nova-lite-v1:0
+2026-12-04T09:16:22.592000+00:00 2026/12/04/[$LATEST]ffcb7d436f8d44caa64d9551096a9899 Bedrock response: {"output": {"message": {"content": [{"text": "こんにちは！今日はどんなことをお手伝いできますか？何か質問や話したいことがありましたら、遠慮なくお知らせください。"}], "role": "assistant"}}, "stopReason": "end_turn", "usage": {"inputTokens": 6, "outputTokens": 30, "totalTokens": 36, "cacheReadInputTokenCount": 0, "cacheWriteInputTokenCount": 0}}
+2026-12-04T09:16:22.610000+00:00 2026/12/04/[$LATEST]ffcb7d436f8d44caa64d9551096a9899 REPORT RequestId: 92554c07-6caf-47ba-a7d5-38cd821a9089       Duration: 2683.93 ms    Billed Duration: 3034 ms  Memory Size: 128 MB      Max Memory Used: 90 MB  Init Duration: 349.88 ms
+2026-12-04T09:16:32.814000+00:00 2026/12/04/[$LATEST]ffcb7d436f8d44caa64d9551096a9899 Using model: us.amazon.nova-lite-v1:0
+2026-12-04T09:16:33.848000+00:00 2026/12/04/[$LATEST]ffcb7d436f8d44caa64d9551096a9899 Bedrock response: {"output": {"message": {"content": [{"text": "申し訳ありませんが、リアルタイムの天気情報を提供することはできません。天気については、お住まいの地域の天気予報をチェックするか、天気予報アプリやウェブサイトをご利用ください。\n\n例えば、日本の場合、ウェザーニュースやtenki.jp、気象庁のウェブサイトなどで最新の天気情報を得ることができます。また、スマートフォンの天気アプリも便利です。\n\nもし、具体的な地域や日付の天気について知りたい場合は、その情報も教えていただければ、一般的な天気の傾向などをお話しすることは可能です。"}], "role": "assistant"}}, "stopReason": "end_turn", "usage": {"inputTokens": 49, "outputTokens": 128, "totalTokens": 177, "cacheReadInputTokenCount": 0, "cacheWriteInputTokenCount": 0}}
+2026-12-04T09:16:33.851000+00:00 2026/12/04/[$LATEST]ffcb7d436f8d44caa64d9551096a9899 REPORT RequestId: e4dde18a-5400-40e3-81f9-1826be13639e       Duration: 1037.17 ms    Billed Duration: 1038 ms  Memory Size: 128 MB      Max Memory Used: 90 MB
 ```
 
 - 気づき・疑問：
+- 気づき・疑問：
+  - 気づき1（IaC による安全なデプロイ）：`terraform plan -out=day7.tfplan` で作成リソース数（36件）や Lambda の設定（`runtime = "python3.14"`、`timeout = 30`、環境変数 `MODEL_ID` など）を事前に確認し、その計画ファイルだけを `apply` する手順により、意図しない削除や設定ミスを防ぎながら複数サービス（CloudFront / S3 / Cognito / API Gateway / Lambda / Bedrock / CloudWatch Logs）を一括構築できる点を実感した。
+  - 気づき2（API Gateway での認証と保護）：未認証の `curl` に対して `HTTP/2 401` が返った。API Gateway 側で Cognito トークンを検証して弾く構成になっているため、不正リクエストでバックエンドの Lambda や Bedrock が無駄に呼び出されない設計になっていると分かった。
+  - 気づき3（会話履歴によるトークン数の増加）：ログを比較すると、1回目の質問は `inputTokens: 6, outputTokens: 30` だったのに対し、2回目の質問では `inputTokens: 49, outputTokens: 128` に増加していた。過去の会話履歴（`conversationHistory`）が毎回入力に含まれるため、ターン数が増えるほど入力トークン数と推論コストが積み上がることを数値で確認できた。
+  
 
 ## 宿題
 
